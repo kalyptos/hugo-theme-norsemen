@@ -1,0 +1,11 @@
+name = "Norsemen"
+license = "MIT"
+licenselink = "https://opensource.org/licenses/MIT"
+description = "Nordic dark, gaming-friendly Hugo theme with image pipeline, cards, and sidebar."
+homepage = "https://github.com/kalyptos/hugo-theme-norsemen"
+tags = ["blog", "dark", "gaming", "responsive", "image-pipeline"]
+min_version = "0.148.0"
+
+[author]
+  name = "Treorian"
+  homepage = "https://norsemen.ovh"

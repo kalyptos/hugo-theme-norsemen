@@ -1,0 +1,29 @@
+{{ define "main" }}
+<article class="container">
+  <header style="margin-bottom: 1.25rem;">
+    <h1>{{ .Title }}</h1>
+    <p class="meta muted">
+      {{ .Date.Format "2. Jan 2006" }}
+      {{ with .Params.author }} · {{ . }}{{ end }}
+      {{ with .Params.categories }} · {{ delimit . ", " }}{{ end }}
+    </p>
+  </header>
+
+  {{/* Featured-bilde: bundle → assets */}}
+ {{ with .Params.featured }}
+  {{ $img := or ($.Resources.GetMatch (printf "*%s*" (or . ""))) (resources.Get (printf "images/%s" .)) }}
+  {{ with $img }}
+    {{ if hugo.IsExtended }}
+      {{ $full := .Fit "1200x675 webp q75" }}
+      <img class="thumb" src="{{ $full.RelPermalink }}" alt="{{ $.Title }}" loading="lazy" decoding="async" />
+    {{ else }}
+      <img class="thumb" src="{{ .RelPermalink }}" alt="{{ $.Title }}" loading="lazy" decoding="async" />
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+  <div class="content">
+    {{ .Content }}
+  </div>
+</article>
+{{ end }}
