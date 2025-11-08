@@ -1,43 +1,108 @@
 <!-- layouts/partials/head.html -->
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+{{- /* Basic meta tags */ -}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
 
-  <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} · {{ .Site.Title }}{{ end }}</title>
-  <meta name="description" content="{{ with .Summary }}{{ . | plainify | truncate 160 }}{{ else }}{{ .Site.Params.description }}{{ end }}" />
-  <link rel="canonical" href="{{ .Permalink }}" />
+{{- /* Title */ -}}
+<title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} · {{ .Site.Title }}{{ end }}</title>
 
-  <!-- Open Graph -->
-  <meta property="og:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} · {{ .Site.Title }}{{ end }}" />
-  <meta property="og:description" content="{{ with .Summary }}{{ . | plainify | truncate 160 }}{{ else }}{{ .Site.Params.description }}{{ end }}" />
-  <meta property="og:type" content="{{ if .IsHome }}website{{ else }}article{{ end }}" />
-  <meta property="og:url" content="{{ .Permalink }}" />
+{{- /* Meta description */ -}}
+<meta name="description" content="{{ with .Summary }}{{ . | plainify | truncate 160 }}{{ else }}{{ .Site.Params.description }}{{ end }}">
 
-  {{/* OG/Twitter-bilde: bundle → assets, med Extended-guard */}}
+{{- /* Author */ -}}
+{{ with .Params.author | default .Site.Params.author }}
+<meta name="author" content="{{ . }}">
+{{ end }}
+
+{{- /* Canonical URL */ -}}
+<link rel="canonical" href="{{ .Permalink }}">
+
+{{- /* Robots */ -}}
+{{ if .Params.noindex }}
+<meta name="robots" content="noindex, nofollow">
+{{ else }}
+<meta name="robots" content="index, follow">
+{{ end }}
+
+{{- /* Theme color */ -}}
+<meta name="theme-color" content="#0c0f12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+
+{{- /* Open Graph */ -}}
+<meta property="og:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} · {{ .Site.Title }}{{ end }}">
+<meta property="og:description" content="{{ with .Summary }}{{ . | plainify | truncate 160 }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+<meta property="og:type" content="{{ if .IsHome }}website{{ else }}article{{ end }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:site_name" content="{{ .Site.Title }}">
+{{ if not .IsHome }}
+<meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
+{{ with .Params.author | default .Site.Params.author }}
+<meta property="article:author" content="{{ . }}">
+{{ end }}
+{{ with .Params.categories }}
+<meta property="article:section" content="{{ index . 0 }}">
+{{ end }}
+{{ end }}
+
+{{- /* OG/Twitter image: bundle → assets, with Extended guard */ -}}
 {{ with .Params.featured }}
   {{ $img := or ($.Resources.GetMatch (printf "*%s*" (or . ""))) (resources.Get (printf "images/%s" .)) }}
   {{ with $img }}
     {{ if hugo.IsExtended }}
       {{ $og := .Fit "1200x630 webp q75" }}
-      <meta property="og:image" content="{{ $og.Permalink }}" />
-      <meta name="twitter:image" content="{{ $og.Permalink }}" />
+      <meta property="og:image" content="{{ $og.Permalink }}">
+      <meta name="twitter:image" content="{{ $og.Permalink }}">
+      <meta property="og:image:width" content="1200">
+      <meta property="og:image:height" content="630">
     {{ else }}
-      <meta property="og:image" content="{{ .Permalink }}" />
-      <meta name="twitter:image" content="{{ .Permalink }}" />
+      <meta property="og:image" content="{{ .Permalink }}">
+      <meta name="twitter:image" content="{{ .Permalink }}">
     {{ end }}
   {{ end }}
 {{ end }}
 
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} · {{ .Site.Title }}{{ end }}" />
-  <meta name="twitter:description" content="{{ with .Summary }}{{ . | plainify | truncate 160 }}{{ else }}{{ .Site.Params.description }}{{ end }}" />
+{{- /* Twitter Card */ -}}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} · {{ .Site.Title }}{{ end }}">
+<meta name="twitter:description" content="{{ with .Summary }}{{ . | plainify | truncate 160 }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+{{ with .Site.Params.twitter }}
+<meta name="twitter:site" content="@{{ . }}">
+{{ end }}
 
-  {{/* CSS-bundle: robust uten @import i main.css */}}
-  {{ $vars := resources.Get "css/variables.css" }}
-  {{ $base := resources.Get "css/base.css" }}
-  {{ $layout := resources.Get "css/layout.css" }}
-  {{ $components := resources.Get "css/components.css" }}
-  {{ $blog := resources.Get "css/blog.css" }}
-  {{ $bundle := slice $vars $base $layout $components $blog | resources.Concat "css/app.css" | resources.Minify | fingerprint }}
-  <link rel="stylesheet" href="{{ $bundle.RelPermalink }}" integrity="{{ $bundle.Data.Integrity }}" crossorigin="anonymous" />
-</head>
+{{- /* RSS */ -}}
+{{ with .OutputFormats.Get "RSS" }}
+<link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ $.Site.Title }}">
+{{ end }}
+
+{{- /* Favicon */ -}}
+<link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="any">
+<link rel="icon" href="{{ "icon.svg" | relURL }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
+<link rel="manifest" href="{{ "manifest.json" | relURL }}">
+
+{{- /* Preconnect hints */ -}}
+{{ range .Site.Params.preconnect }}
+<link rel="preconnect" href="{{ . }}" crossorigin>
+{{ end }}
+
+{{- /* CSS bundle: robust without @import in main.css */ -}}
+{{ $vars := resources.Get "css/variables.css" }}
+{{ $reset := resources.Get "css/reset.css" }}
+{{ $base := resources.Get "css/base.css" }}
+{{ $layout := resources.Get "css/layout.css" }}
+{{ $components := resources.Get "css/components.css" }}
+{{ $blog := resources.Get "css/blog.css" }}
+{{ $bundle := slice $vars $reset $base $layout $components $blog | resources.Concat "css/app.css" | resources.Minify | fingerprint }}
+<link rel="stylesheet" href="{{ $bundle.RelPermalink }}" integrity="{{ $bundle.Data.Integrity }}" crossorigin="anonymous">
+
+{{- /* Structured Data (Schema.org) */ -}}
+{{ partial "schema.html" . }}
+
+{{- /* Theme toggle script (inline to prevent FOUC) */ -}}
+<script>
+(function() {
+  const theme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', theme);
+})();
+</script>

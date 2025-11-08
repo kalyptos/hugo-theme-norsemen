@@ -1,5 +1,8 @@
-/* variables.css – nordisk mørk palett + typografi */
-:root {
+/* variables.css – Nordic dark/light theme system */
+
+/* Dark theme (default) */
+:root,
+:root[data-theme="dark"] {
   /* Bakgrunn/flater */
   --bg: #0c0f12;
   --surface: #12161b;
@@ -13,18 +16,87 @@
   /* Accent (isblå) */
   --accent: #7dc3ff;
   --accent-hover: #a6d7ff;
+  --accent-text: #000000;
 
   /* Kontrast/highlight */
   --highlight: #ffd166;
 
-  /* Typografi og UI */
-  --font-sans: ui-sans-serif, Inter, "SF Pro Text", system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
-  --radius: 14px;
+  /* Shadows */
   --shadow-1: 0 8px 24px rgba(0,0,0,0.35);
   --shadow-2: 0 2px 10px rgba(0,0,0,0.25);
+
+  /* Gaming-specific colors */
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-error: #ef4444;
+  --color-info: var(--accent);
+
+  /* Social media colors */
+  --color-twitch: #9146ff;
+  --color-youtube: #ff0000;
+  --color-steam: #1b2838;
+  --color-discord: #5865f2;
 }
 
-html { font-size: 16px; }
+/* Light theme */
+:root[data-theme="light"] {
+  /* Bakgrunn/flater */
+  --bg: #ffffff;
+  --surface: #f8f9fa;
+  --surface-2: #e9ecef;
+  --border: #dee2e6;
+
+  /* Tekst */
+  --text: #212529;
+  --muted: #6c757d;
+
+  /* Accent (darker blue for better contrast) */
+  --accent: #0066cc;
+  --accent-hover: #0052a3;
+  --accent-text: #ffffff;
+
+  /* Kontrast/highlight */
+  --highlight: #f59e0b;
+
+  /* Shadows */
+  --shadow-1: 0 8px 24px rgba(0,0,0,0.08);
+  --shadow-2: 0 2px 10px rgba(0,0,0,0.05);
+
+  /* Gaming-specific colors */
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-error: #dc2626;
+  --color-info: var(--accent);
+
+  /* Social media colors (same in both themes) */
+  --color-twitch: #9146ff;
+  --color-youtube: #ff0000;
+  --color-steam: #1b2838;
+  --color-discord: #5865f2;
+}
+
+/* Common variables */
+:root {
+  /* Typografi */
+  --font-sans: ui-sans-serif, Inter, "SF Pro Text", system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  --font-display: "Rajdhani", "Exo 2", var(--font-sans);
+
+  /* UI spacing */
+  --radius: 14px;
+  --radius-small: 8px;
+  --radius-large: 20px;
+
+  /* Transitions */
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.2s ease;
+  --transition-slow: 0.3s ease;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--bg);
   color: var(--text);
@@ -32,4 +104,19 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--transition-slow), color var(--transition-slow);
+}
+
+/* Smooth theme transitions */
+* {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-duration: var(--transition-slow);
+  transition-timing-function: ease;
+}
+
+/* Disable transitions on theme change to prevent flash */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
 }

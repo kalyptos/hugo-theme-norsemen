@@ -1,0 +1,38 @@
+<!-- layouts/partials/related.html -->
+{{ $related := .Site.RegularPages.Related . | first 3 }}
+{{ with $related }}
+<section class="related-posts">
+  <h3>Relaterte artikler</h3>
+  <div class="related-grid">
+    {{ range . }}
+    <article class="related-card">
+      {{ with .Params.featured }}
+        {{ $img := or ($.Resources.GetMatch (printf "*%s*" (or . ""))) (resources.Get (printf "images/%s" .)) }}
+        {{ with $img }}
+          {{ if hugo.IsExtended }}
+            {{ $thumb := .Fill "400x225 webp q75" }}
+            <a href="{{ $.Permalink }}" class="related-image">
+              <img src="{{ $thumb.RelPermalink }}" alt="{{ $.Title }}" loading="lazy" decoding="async" />
+            </a>
+          {{ else }}
+            <a href="{{ $.Permalink }}" class="related-image">
+              <img src="{{ .RelPermalink }}" alt="{{ $.Title }}" loading="lazy" decoding="async" />
+            </a>
+          {{ end }}
+        {{ end }}
+      {{ end }}
+      <div class="related-content">
+        <h4><a href="{{ .Permalink }}">{{ .Title }}</a></h4>
+        <p class="related-meta">
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2. Jan 2006" }}</time>
+          {{ if gt .ReadingTime 0 }}
+          <span class="meta-separator">·</span>
+          <span>{{ .ReadingTime }} min</span>
+          {{ end }}
+        </p>
+      </div>
+    </article>
+    {{ end }}
+  </div>
+</section>
+{{ end }}

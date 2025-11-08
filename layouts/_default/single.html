@@ -1,29 +1,72 @@
 {{ define "main" }}
-<article class="container">
-  <header style="margin-bottom: 1.25rem;">
-    <h1>{{ .Title }}</h1>
-    <p class="meta muted">
-      {{ .Date.Format "2. Jan 2006" }}
-      {{ with .Params.author }} · {{ . }}{{ end }}
-      {{ with .Params.categories }} · {{ delimit . ", " }}{{ end }}
-    </p>
-  </header>
+<div class="layout-grid">
+  <article class="post-single">
+    <header class="post-header">
+      <h1>{{ .Title }}</h1>
+      <div class="post-meta">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2. Jan 2006" }}</time>
+        {{ with .Params.author }}
+        <span class="meta-separator">·</span>
+        <span class="author">{{ . }}</span>
+        {{ end }}
+        {{ if gt .ReadingTime 0 }}
+        <span class="meta-separator">·</span>
+        <span class="reading-time">{{ .ReadingTime }} min lesing</span>
+        {{ end }}
+        {{ with .Params.categories }}
+        <span class="meta-separator">·</span>
+        <span class="categories">{{ delimit . ", " }}</span>
+        {{ end }}
+      </div>
+    </header>
 
-  {{/* Featured-bilde: bundle → assets */}}
- {{ with .Params.featured }}
-  {{ $img := or ($.Resources.GetMatch (printf "*%s*" (or . ""))) (resources.Get (printf "images/%s" .)) }}
-  {{ with $img }}
-    {{ if hugo.IsExtended }}
-      {{ $full := .Fit "1200x675 webp q75" }}
-      <img class="thumb" src="{{ $full.RelPermalink }}" alt="{{ $.Title }}" loading="lazy" decoding="async" />
-    {{ else }}
-      <img class="thumb" src="{{ .RelPermalink }}" alt="{{ $.Title }}" loading="lazy" decoding="async" />
+    {{/* Featured image: bundle → assets */}}
+    {{ with .Params.featured }}
+      {{ $img := or ($.Resources.GetMatch (printf "*%s*" (or . ""))) (resources.Get (printf "images/%s" .)) }}
+      {{ with $img }}
+        {{ if hugo.IsExtended }}
+          {{ $full := .Fit "1200x675 webp q75" }}
+          <figure class="featured-image">
+            <img src="{{ $full.RelPermalink }}" alt="{{ $.Title }}" loading="eager" decoding="async" />
+          </figure>
+        {{ else }}
+          <figure class="featured-image">
+            <img src="{{ .RelPermalink }}" alt="{{ $.Title }}" loading="eager" decoding="async" />
+          </figure>
+        {{ end }}
+      {{ end }}
     {{ end }}
-  {{ end }}
-{{ end }}
 
-  <div class="content">
-    {{ .Content }}
-  </div>
-</article>
+    <div class="content">
+      {{ .Content }}
+    </div>
+
+    {{ if .Params.tags }}
+    <div class="post-tags">
+      {{ range .Params.tags }}
+      <a href="{{ "/tags/" | relURL }}{{ . | urlize }}" class="tag">{{ . }}</a>
+      {{ end }}
+    </div>
+    {{ end }}
+
+    {{/* Social share buttons */}}
+    {{ partial "share.html" . }}
+
+    {{/* Related posts */}}
+    {{ partial "related.html" . }}
+  </article>
+
+  <aside class="sidebar">
+    {{/* Table of contents */}}
+    {{ if and (gt .WordCount 400) (.TableOfContents) }}
+    <div class="widget toc-widget">
+      <h3>Innhold</h3>
+      {{ .TableOfContents }}
+    </div>
+    {{ end }}
+
+    {{/* Sidebar widgets */}}
+    {{ partial "sidebar.html" . }}
+  </aside>
+</div>
 {{ end }}

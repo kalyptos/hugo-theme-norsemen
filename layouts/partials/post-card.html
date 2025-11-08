@@ -18,31 +18,46 @@
 {{ end }}
 
 <article class="card post-card">
-  {{ with $img }}
-    {{ if hugo.IsExtended }}
-      {{ $w400 := .Fit "400x225 webp q75" }}
-      {{ $w800 := .Fit "800x450 webp q75" }}
-      <a href="{{ $.Permalink }}">
-        <img class="thumb"
-             src="{{ $w400.RelPermalink }}"
-             srcset="{{ $w400.RelPermalink }} 400w, {{ $w800.RelPermalink }} 800w"
-             sizes="(max-width: 600px) 90vw, 300px"
-             alt="{{ $.Title }}"
-             loading="lazy" decoding="async" />
-      </a>
-    {{ else }}
-      <a href="{{ $.Permalink }}">
-        <img class="thumb" src="{{ .RelPermalink }}" alt="{{ $.Title }}" loading="lazy" decoding="async" />
-      </a>
+  <a href="{{ .Permalink }}" class="card-link">
+    {{ with $img }}
+      <div class="card-image">
+        {{ if hugo.IsExtended }}
+          {{ $w400 := .Fit "400x225 webp q75" }}
+          {{ $w800 := .Fit "800x450 webp q75" }}
+          <img class="thumb"
+               src="{{ $w400.RelPermalink }}"
+               srcset="{{ $w400.RelPermalink }} 400w, {{ $w800.RelPermalink }} 800w"
+               sizes="(max-width: 600px) 90vw, 300px"
+               alt="{{ $.Title }}"
+               loading="lazy" decoding="async" />
+        {{ else }}
+          <img class="thumb" src="{{ .RelPermalink }}" alt="{{ $.Title }}" loading="lazy" decoding="async" />
+        {{ end }}
+
+        {{/* Category badge overlay */}}
+        {{ with $.Params.categories }}
+          <span class="category-badge">{{ index . 0 }}</span>
+        {{ end }}
+      </div>
     {{ end }}
-  {{ end }}
+  </a>
 
   <div class="content">
-    <div class="meta">
-      {{ .Date.Format "2. Jan 2006" }}{{ with .Params.author }} · {{ . }}{{ end }}{{ with .Params.categories }} · {{ delimit . ", " }}{{ end }}
+    <div class="card-meta">
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2. Jan 2006" }}</time>
+      {{ if gt .ReadingTime 0 }}
+      <span class="meta-separator">·</span>
+      <span class="reading-time">{{ .ReadingTime }} min</span>
+      {{ end }}
+      {{ with .Params.author }}
+      <span class="meta-separator">·</span>
+      <span class="author">{{ . }}</span>
+      {{ end }}
     </div>
+
     <h3><a href="{{ .Permalink }}">{{ .Title }}</a></h3>
-    <p>{{ .Summary | plainify | truncate 140 }}</p>
-    <a class="btn" href="{{ .Permalink }}">Les mer</a>
+    <p class="card-summary">{{ .Summary | plainify | truncate 140 }}</p>
+
+    <a class="btn btn-primary" href="{{ .Permalink }}">Les mer →</a>
   </div>
 </article>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="no">
+<html lang="{{ .Site.Language.Lang | default .Site.LanguageCode | default "no" }}">
   <head>
     {{ partial "head.html" . }}
   </head>
@@ -13,5 +13,42 @@
     </main>
 
     {{ partial "footer.html" . }}
+
+    {{- /* Mobile menu toggle script */ -}}
+    <script>
+      // Mobile menu toggle
+      const menuToggle = document.getElementById('menu-toggle');
+      const nav = document.querySelector('.nav');
+      if (menuToggle) {
+        menuToggle.addEventListener('change', function() {
+          nav.classList.toggle('nav-open', this.checked);
+        });
+      }
+
+      // Theme toggle
+      const themeToggle = document.getElementById('theme-toggle');
+      if (themeToggle) {
+        themeToggle.addEventListener('click', function() {
+          const currentTheme = document.documentElement.getAttribute('data-theme');
+          const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', newTheme);
+          localStorage.setItem('theme', newTheme);
+        });
+      }
+
+      // Close mobile menu on link click
+      document.querySelectorAll('.nav a').forEach(link => {
+        link.addEventListener('click', () => {
+          if (menuToggle) menuToggle.checked = false;
+        });
+      });
+
+      // Close mobile menu on escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && menuToggle && menuToggle.checked) {
+          menuToggle.checked = false;
+        });
+      });
+    </script>
   </body>
 </html>
